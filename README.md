@@ -9,49 +9,29 @@ Il sert de fil rouge à **AegisOps Twin** : une plateforme Secure AI Ops
 progressivement capable d'observer Linux, le réseau et PostgreSQL, puis de
 produire des hypothèses sourcées avec validation humaine.
 
-## Se repérer
-
-Tu n'as pas besoin de comprendre toute l'arborescence pour avancer. Choisis
-simplement l'entrée correspondant à ton besoin :
-
-| Je veux… | Point d'entrée |
-| --- | --- |
-| apprendre ou reprendre ma journée | `make learn` puis [`TUTORIEL.md`](TUTORIEL.md) |
-| voir le parcours et la progression prévue | [`learning/roadmap.md`](learning/roadmap.md) |
-| comprendre où se trouve chaque chose | [`docs/repository-map.md`](docs/repository-map.md) |
-| comprendre l'architecture du lab | [`docs/architecture.md`](docs/architecture.md) |
-| développer, tester ou exploiter le lab | `make help-dev` puis [`docs/README.md`](docs/README.md) |
-
-La distinction essentielle est la suivante : `curriculum/` décrit **ce qu'il
-faut apprendre**, `learning/` conserve **le parcours et les preuves**, et les
-dossiers techniques (`app/`, `ansible/`, `nginx/`, `backup/`…) contiennent **ce
-que tu construis**.
-
 ## Commencer ici
+
+1. **[Voir ma première séance](TUTORIEL.md#10-exemple--commencer-j001)**. Découvre l'objectif de J001, lis ce que le cockpit affiche et repère la première rubrique à rédiger.
+2. **[Préparer mon poste](TUTORIEL.md#2-ce-quil-faut-préparer)**. Rassemble les prérequis, puis ouvre un terminal à la racine de ta copie du dépôt.
+3. **Reprendre ma journée**. Lance la même commande à chaque visite.
 
 ```bash
 make learn
 ```
 
-C'est la seule commande à retenir. Au premier lancement, elle vérifie le guide,
-la visibilité publique du dépôt, Git, GitHub CLI, `age`, l'éditeur, la signature
-Git personnelle et les alias du lab. Ensuite, elle reprend toujours la journée
-active. Tout contenu versionné étant visible, les secrets, preuves brutes et
-identifiants réels restent hors du dépôt.
+Le cockpit te montre l'objectif et le garde-fou de la journée active. Lorsque
+la prochaine étape est une rubrique du journal, appuie sur **Entrée** pour
+l'ouvrir dans ton éditeur, ou sur **c** pour réfléchir avec le professeur Codex.
+Tu rédiges toi-même tes observations. Relance `make learn` pour poursuivre.
 
-Pour une prise en main expliquée pas à pas, consulte
-[`TUTORIEL.md`](TUTORIEL.md).
+## Se repérer
 
-Le cockpit affiche seulement :
-
-- la synthèse précédente ;
-- l'objectif et le garde-fou du jour ;
-- la prochaine question ou commande logique ;
-- l'état des contrôles.
-
-Il ouvre automatiquement l'unique fichier à rédiger, `learner.md`, sur la bonne
-rubrique. Les métadonnées de preuve et la mécanique GitHub restent en
-arrière-plan.
+| Je veux… | Point d'entrée |
+| --- | --- |
+| voir la suite du parcours | [Feuille de route](learning/roadmap.md) |
+| situer un fichier dans le dépôt | [Carte du dépôt](docs/repository-map.md) |
+| comprendre l'architecture du lab | [Architecture](docs/architecture.md) |
+| développer, tester ou exploiter le lab | `make help-dev` et [documentation technique](docs/README.md) |
 
 ## Contrat d'apprentissage
 

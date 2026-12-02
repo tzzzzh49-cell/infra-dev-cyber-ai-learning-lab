@@ -3421,10 +3421,12 @@ def test_remote_visibility_requires_an_explicitly_public_repository(
     assert ("confirme PUBLIC" in check.detail) is expected
 
 
+@pytest.mark.parametrize(("tty", "no_editor"), [(False, False), (True, True)])
 def test_noninteractive_cockpit_prepares_exactly_one_day(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, tty: bool, no_editor: bool
 ) -> None:
     root = _minimal_repository(tmp_path)
+    monkeypatch.setattr(learn.sys.stdin, "isatty", lambda: tty)
     (tmp_path / "offline-store").mkdir()
     local = root / ".learning/local.json"
     local.parent.mkdir(parents=True)
@@ -3465,9 +3467,52 @@ def test_noninteractive_cockpit_prepares_exactly_one_day(
         ),
     )
 
-    assert learn.run_interactive(root, details=False, no_editor=True) == 0
+    assert learn.run_interactive(root, details=False, no_editor=no_editor) == 0
     assert (root / "learning/days/J001/learner.md").is_file()
     assert not (root / "learning/days/J002").exists()
+
+
+def test_first_day_introduces_the_goal_and_resumes_at_the_same_section(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    root = _minimal_repository(tmp_path)
+    monkeypatch.setattr(learn.sys.stdin, "isatty", lambda: True)
+    monkeypatch.setattr(learn, "initialize_local_config", lambda *a, **kw: None)
+    monkeypatch.setattr(learn, "doctor", lambda *a, **kw: [])
+
+    def list_issues(arguments: list[str], _root: Path) -> list:
+        assert arguments[:2] == ["issue", "list"]
+        return []
+
+    monkeypatch.setattr(learn, "_gh_json", list_issues)
+    journal = root / "learning/days/J001/learner.md"
+    opened = []
+    monkeypatch.setattr(
+        learn, "open_editor", lambda path, title: opened.append((path, title))
+    )
+    replies = iter(["n", "?", "p", "n", ""])
+
+    def respond(prompt: str) -> str:
+        reply = next(replies)
+        if reply == "n":
+            assert "Créer l'issue publique" in prompt
+            output = capsys.readouterr().out
+            assert "J001 — Un objectif test" in output
+            assert "Objectif : Produire une preuve de test." in output
+        return reply
+
+    monkeypatch.setattr("builtins.input", respond)
+    assert learn.run_interactive(root, details=False, no_editor=False) == 0
+    first_run = capsys.readouterr().out
+    assert first_run.count("Ouvrir le journal à « Ma prévision »") == 2
+    assert "Touche inconnue" in first_run
+    assert "make learn" in first_run
+    assert not opened
+    initial_journal = journal.read_bytes()
+
+    assert learn.run_interactive(root, details=False, no_editor=False) == 0
+    assert opened == [(journal, "Ma prévision")]
+    assert journal.read_bytes() == initial_journal
 
 
 def test_doctor_accepts_an_ssh_signing_key_and_allowed_signers_outside_repo(

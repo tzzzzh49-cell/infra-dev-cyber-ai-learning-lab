@@ -8,38 +8,31 @@ It is the long-running project behind **AegisOps Twin**: a Secure AI Ops
 platform progressively built to observe Linux, networks and PostgreSQL, then
 produce evidence-backed hypotheses under human approval.
 
-## Find your way
-
-You do not need to understand the whole tree before starting. Pick the entry
-that matches your current goal:
-
-| I want to… | Start here |
-| --- | --- |
-| learn or resume the active day | `make learn` |
-| see the learning plan | [`learning/roadmap.md`](learning/roadmap.md) |
-| understand where things belong | [`docs/repository-map.md`](docs/repository-map.md) |
-| understand the lab architecture | [`docs/architecture.en.md`](docs/architecture.en.md) |
-| develop, test or operate the lab | `make help-dev` then [`docs/README.md`](docs/README.md) |
-
-The key distinction is: `curriculum/` defines **what to learn**, `learning/`
-holds **the journey and its evidence**, and the technical directories (`app/`,
-`ansible/`, `nginx/`, `backup/`…) contain **what is being built**.
-
 ## Start here
+
+The walkthrough and the cockpit prompts are in French.
+
+1. **[See my first session](TUTORIEL.md#10-exemple--commencer-j001)**. Preview the goal for J001, what appears in the terminal and the first journal entry you will write.
+2. **[Prepare my workstation](TUTORIEL.md#2-ce-quil-faut-préparer)**. Gather the prerequisites, then open a terminal at the root of your checkout.
+3. **Resume my day**. Run the same command each time you return.
 
 ```bash
 make learn
 ```
 
-This is the only learner command to remember. On first use it checks the active
-guide, public repository visibility, Git, GitHub CLI, `age`, the editor,
-personal Git signing and pseudonymous lab aliases. Later runs resume the active
-day. Because every tracked file is visible, secrets, raw evidence and real
-identifiers stay outside the repository.
+The cockpit shows the active day's objective and safety guidance. When it
+prompts you to complete a section, press **Enter** to open your journal in the
+editor, or **c** to discuss the step with the Codex tutor. Write your own
+observations, then run `make learn` again to continue.
 
-The cockpit shows one objective, one safety guardrail and one next action. It
-opens the learner-owned `learner.md` at the expected section; proof metadata and
-GitHub bookkeeping stay in the background.
+## Find your way
+
+| I want to… | Start here |
+| --- | --- |
+| see the learning plan | [Roadmap](learning/roadmap.md) |
+| find a file in the repository | [Repository map](docs/repository-map.md) |
+| understand the lab architecture | [Architecture](docs/architecture.en.md) |
+| develop, test or operate the lab | `make help-dev` and the [technical documentation](docs/README.md) |
 
 ## Learning contract
 
