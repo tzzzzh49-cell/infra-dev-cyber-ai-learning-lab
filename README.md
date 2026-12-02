@@ -11,6 +11,24 @@ produire des hypothèses sourcées avec validation humaine.
 
 ## Commencer ici
 
+**Essaie un atelier d’IA dans ton navigateur.** Depuis ta copie du dépôt, ouvre
+[`curriculum/v3.0.0/ateliers/index.html`](curriculum/v3.0.0/ateliers/index.html).
+Si tu lis cette page sur GitHub, utilise **Code → Download ZIP**, décompresse le
+dossier entier et ouvre ce fichier. Choisis une journée, fais une prévision,
+compare deux essais et vérifie ton raisonnement sur un cas inédit. Les données
+sont fictives et les calculs fonctionnent hors ligne. Si ton navigateur bloque
+les fichiers locaux, suis les [instructions pour l’ouvrir sur ta machine](TUTORIEL.md#pratiquer-lia-pendant-une-séance).
+
+**Pour un premier essai de dix minutes, choisis J007.** Six relevés donnent le
+temps de réponse d’un service fictif. Prédis ce qui se passera si tu exiges
+trois votes au lieu de deux pour déclencher une alerte. Repère ensuite un
+relevé dont le classement a changé. Que coûterait cette décision à l’équipe ?
+
+Les 370 journées principales consacrent chacune **une heure à la pratique de
+l’IA et une heure au sujet technique**. Les consolidations travaillées gardent
+cette répartition. Pour travailler avec le professeur Codex et conserver tes
+preuves dans le parcours officiel, suis ces étapes.
+
 1. **[Voir ma première séance](TUTORIEL.md#10-exemple--commencer-j001)**. Découvre l'objectif de J001, lis ce que le cockpit affiche et repère la première rubrique à rédiger.
 2. **[Préparer mon poste](TUTORIEL.md#2-ce-quil-faut-préparer)**. Rassemble les prérequis, puis ouvre un terminal à la racine de ta copie du dépôt.
 3. **Reprendre ma journée**. Lance la même commande à chaque visite.

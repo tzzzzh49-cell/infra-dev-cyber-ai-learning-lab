@@ -45,9 +45,25 @@ def test_historical_guide_is_an_exact_immutable_copy() -> None:
 def test_active_guide_integrity_and_phase_zero_activation() -> None:
     manifest, guide = learn.active_manifest(REPOSITORY_ROOT)
 
-    assert manifest["active_version"] == "2.1.0"
+    assert manifest["active_version"] == "3.0.0"
     assert manifest["audited_phases"] == [0]
     assert guide.is_file()
+
+
+def test_existing_phase_zero_day_keeps_the_credited_edition() -> None:
+    manifest, active_guide = learn.active_manifest(REPOSITORY_ROOT)
+    old_digest = "0442ff3a279cdcb39bd226de93e21dcbdc45ca942da18472827e277652b6d6d8"
+    state = {"days": {"J001": {"guide_version": "2.1.0", "guide_sha256": old_digest}}}
+
+    pinned, guide = learn.curriculum_for_day(
+        REPOSITORY_ROOT, manifest, active_guide, state, "J001"
+    )
+
+    assert pinned["active_version"] == "2.1.0"
+    assert learn.registered_guide(
+        REPOSITORY_ROOT, manifest, "2.1.0", old_digest, phase=0
+    ) == guide
+    assert guide.parent.name == "v2.1.0"
 
 
 def test_parse_day_returns_only_guide_content() -> None:

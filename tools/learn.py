@@ -53,6 +53,7 @@ PLACEHOLDER_PREFIXES = (
     "_Les ",
 )
 SAFE_ALIAS = re.compile(r"^[A-Za-z][A-Za-z0-9._-]{0,63}$")
+AI_OBJECTIVE = re.compile(r"^\*\*Objectif IA[ \t]*:\*\*[ \t]*(.+)$", re.MULTILINE)
 LOCAL_ALIAS_LABELS = {"fedora": "Fedora", "ubuntu": "Ubuntu", "vps": "VPS"}
 AGE_RECIPIENT = re.compile(r"^age1[0-9a-z]{58}$")
 RAW_EVIDENCE_ID = re.compile(r"^j[0-9]{3}-[0-9a-f]{32}$")
@@ -103,6 +104,18 @@ class LearningError(RuntimeError):
 
 
 @dataclass(frozen=True)
+class AIWorkshop:
+    scenario: str
+    objective: str
+    question: str
+    page: Path
+
+    def location(self, root: Path, day_id: str) -> str:
+        variation = "" if day_id == self.scenario else "-reprise"
+        return f"{self.page.relative_to(root)}#{self.scenario}{variation}"
+
+
+@dataclass(frozen=True)
 class DayCard:
     day_id: str
     title: str
@@ -112,6 +125,7 @@ class DayCard:
     commands: tuple[str, ...]
     details: str
     references: tuple[str, ...] = ()
+    workshop: AIWorkshop | None = None
 
 
 @dataclass(frozen=True)
@@ -379,6 +393,18 @@ def _first(pattern: str, text: str, default: str) -> str:
     return " ".join(match.group(1).split()) if match else default
 
 
+def _guide_workshop(guide: Path, day_id: str, block: str) -> AIWorkshop | None:
+    objective = AI_OBJECTIVE.search(block)
+    if objective is None:
+        return None
+    return AIWorkshop(
+        day_id,
+        objective[1].strip(),
+        _first(r"^\*\*Question du tuteur\.\*\*[ \t]*([^\n]+)", block, ""),
+        guide.parent / "ateliers" / "index.html",
+    )
+
+
 def parse_day(guide: Path, day_id: str) -> DayCard:
     number = int(day_id.removeprefix("J"))
     text = guide.read_text(encoding="utf-8")
@@ -396,6 +422,11 @@ def parse_day(guide: Path, day_id: str) -> DayCard:
                 )
             work = " ".join(consolidation.group(1).split())
             validation = " ".join(consolidation.group(2).split())
+            workshop_block = re.search(
+                rf"^#### Atelier IA {day_id}[ \t]*$\n(.*?)(?=^#|\Z)",
+                text,
+                re.MULTILINE | re.DOTALL,
+            )
             return DayCard(
                 day_id=day_id,
                 title=work,
@@ -404,9 +435,12 @@ def parse_day(guide: Path, day_id: str) -> DayCard:
                 reference=f"Appendice A, journée {number}",
                 commands=(),
                 details=f"Validation issue du guide : {validation}",
+                workshop=_guide_workshop(
+                    guide, day_id, workshop_block[1] if workshop_block else ""
+                ),
             )
         raise LearningError(f"Journée absente du guide actif : {day_id}")
-    next_match = re.search(r"^### JOUR \d{3}\b.*$", text[match.end() :], re.MULTILINE)
+    next_match = re.search(r"^(?:### JOUR \d{3}\b|## )", text[match.end() :], re.M)
     end = match.end() + next_match.start() if next_match else len(text)
     block = text[match.start() : end]
     title = _first(r"^#### ([^\n]+)", block, day_id)
@@ -436,6 +470,7 @@ def parse_day(guide: Path, day_id: str) -> DayCard:
         reference=f"{match.group(0).removeprefix('### ').strip()}",
         commands=commands,
         details=details,
+        workshop=_guide_workshop(guide, day_id, block),
     )
 
 
@@ -465,6 +500,7 @@ def activated_day_card(
         commands=source.commands,
         details=f"Matière reprise depuis {source.reference}. {source.details}",
         references=references,
+        workshop=source.workshop,
     )
 
 
@@ -601,6 +637,27 @@ def open_editor(path: Path, title: str) -> None:
     )
 
 
+def describe_workshop(root: Path, day: DayCard) -> str:
+    workshop = day.workshop
+    if workshop is None:
+        return ""
+    duration = (
+        "60 min de pratique IA et 60 min pour le travail technique."
+        if int(day.day_id[1:]) <= TOTAL_MAIN_DAYS
+        else "Consolidation travaillée : 45 à 60 min pour chaque moitié de séance."
+    )
+    location = workshop.location(root, day.day_id)
+    lines = [
+        duration,
+        f"Objectif IA : {workshop.objective}",
+        f"Atelier dans le navigateur : {location}",
+        "Prévois le résultat, compare deux essais, puis refais seul le cas autonome.",
+    ]
+    if workshop.scenario == "J390":
+        lines.append("Si tu as prévu du repos, mets la séance en pause avec [p].")
+    return "\n".join(lines)
+
+
 def launch_professor(root: Path, day: DayCard, path: Path, needed: str) -> int:
     if not _command_available("codex"):
         raise LearningError(
@@ -612,6 +669,17 @@ def launch_professor(root: Path, day: DayCard, path: Path, needed: str) -> int:
         f"Le cockpit attend la rubrique « {needed} » dans {path.relative_to(root)}. "
         "Ne rédige pas le contenu apprenant et ne relance pas make learn."
     )
+    if day.workshop is not None:
+        prompt += (
+            f"\n{describe_workshop(root, day)}\n"
+            "Utilise la fiche et le scénario du guide épinglé. "
+            "Demande à l’apprenant sa prévision, puis ce qui change entre ses "
+            "deux essais. Après sa réponse, donne un indice si nécessaire. "
+            "Laisse-le refaire le cas autonome avant de lui demander son "
+            "interprétation et une limite. Une seule question à la fois."
+        )
+        if day.workshop.question:
+            prompt += f" Question de la fiche : « {day.workshop.question} »"
     result = subprocess.run(
         [
             "codex",
@@ -5172,6 +5240,8 @@ def run_interactive(root: Path, *, details: bool, no_editor: bool) -> int:
     print(f"Objectif : {pending_day.objective}")
     print(f"Garde-fou : {pending_day.guardrail}")
     print(f"Progression : {len(completed)}/{TOTAL_DAYS} journées conformes")
+    if pending_day.workshop is not None:
+        print(describe_workshop(root, pending_day))
     if interactive:
         ensure_github_tracking(root, state, pending_day, interactive=True)
     day, path = ensure_day(root, manifest, guide, state)
@@ -5580,10 +5650,39 @@ def validate_day(root: Path, day_id: str) -> list[str]:
     return errors
 
 
+def _workshop_asset_errors(guide: Path) -> list[str]:
+    block = re.search(
+        r"^### Empreintes du contenu des ateliers[ \t]*\n(.*?)(?=^#|\Z)",
+        guide.read_text(encoding="utf-8"),
+        re.MULTILINE | re.DOTALL,
+    )
+    if block is None:
+        return []
+    errors = []
+    for name in ("debut.js", "milieu.js", "fin.js", "moteur.js"):
+        relative = f"ateliers/{name}"
+        digests = re.findall(
+            rf"^- `{re.escape(relative)}` — `([a-f0-9]{{64}})`[ \t]*$",
+            block[1],
+            re.MULTILINE,
+        )
+        if len(digests) != 1:
+            errors.append(
+                f"{relative} : une empreinte SHA-256 est requise dans le guide."
+            )
+            continue
+        path = guide.parent / relative
+        if not path.is_file():
+            errors.append(f"{relative} : fichier d’atelier manquant.")
+        elif sha256_file(path) != digests[0]:
+            errors.append(f"{relative} : empreinte différente de celle du guide.")
+    return errors
+
+
 def validate_all(root: Path) -> int:
-    active_manifest(root)
+    _, guide = active_manifest(root)
     days_root = root / "learning" / "days"
-    errors: list[str] = []
+    errors = _workshop_asset_errors(guide)
     if days_root.exists():
         for directory in sorted(days_root.glob("J[0-9][0-9][0-9]")):
             errors.extend(validate_day(root, directory.name))
@@ -5593,6 +5692,37 @@ def validate_all(root: Path) -> int:
         return 1
     print("Contrat d'apprentissage conforme.")
     return 0
+
+
+def _workshop_roadmap(text: str, guide_path: str) -> str:
+    if "**Objectif IA" not in text:
+        return ""
+    sections = [
+        "## Pratique de l’IA par journée",
+        "Les liens indiquent les ateliers à ouvrir dans la copie locale du dépôt. "
+        "Chaque objectif vient de la fiche du guide.",
+    ]
+    page = Path("..") / Path(guide_path).parent / "ateliers" / "index.html"
+    day_id = None
+    phase_rows: dict[str, list[str]] = {}
+    for line in text.splitlines():
+        heading = re.match(r"^(?:### JOUR |#### Atelier IA J)(\d{3})\b", line)
+        if heading:
+            day_id = f"J{heading[1]}"
+        elif day_id is not None and (objective := AI_OBJECTIVE.match(line)):
+            phase = phase_for_day(day_id)
+            title = "Consolidations" if phase is None else f"Phase {phase}"
+            phase_rows.setdefault(title, []).append(
+                f"- [{day_id}]({page.as_posix()}#{day_id}) · {objective[1].strip()}"
+            )
+            day_id = None
+    for title, rows in phase_rows.items():
+        sections.append(
+            f"<details>\n<summary>{title}</summary>\n\n"
+            + "\n".join(rows)
+            + "\n\n</details>"
+        )
+    return "\n" + "\n\n".join(sections) + "\n"
 
 
 def roadmap_content(manifest: dict[str, Any], guide: Path) -> str:
@@ -5620,7 +5750,10 @@ def roadmap_content(manifest: dict[str, Any], guide: Path) -> str:
         "- Progression publique : journées conformes / 390, sans valeur de score\n\n"
         "## Calendrier du guide\n\n"
         f"{phase_table}\n\n"
-        "## Activation pédagogique\n\n" + "\n".join(activation_rows) + "\n"
+        "## Activation pédagogique\n\n"
+        + "\n".join(activation_rows)
+        + "\n"
+        + _workshop_roadmap(text, manifest["guide_path"])
     )
 
 

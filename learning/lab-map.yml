@@ -1,7 +1,7 @@
 schema_version: 1
 guide:
   active_manifest: curriculum/active.json
-  active_version: "2.1.0"
+  active_version: "3.0.0"
 
 # Ce fichier décrit ce qui existe aujourd'hui. Il n'accorde aucun crédit :
 # chaque capacité devra être reconstruite, testée et expliquée au jour prévu.
@@ -13,12 +13,25 @@ status_values:
   archived_noncanonical: document historique conservé, interdit comme source créditable
 
 mapping_contract:
-  canonical_learning_source: curriculum/v2.1.0/Guide_370_jours_RNCP41996_Secure_AI_Ops_pas_a_pas.md
+  canonical_learning_source: curriculum/v3.0.0/Guide_370_jours_RNCP41996_Secure_AI_Ops_pas_a_pas.md
   current_paths_are_candidates_only: true
   formal_credit_requires_rebuild_and_explanation: true
   missing_items_are_not_inferred: true
 
 mappings:
+  - id: ateliers-ia-du-guide
+    guide_deliverables:
+      - Pratiquer sur un cas fictif par journée principale ou consolidation active.
+      - Comparer les résultats des deux essais et interpréter la variation dans le journal.
+    repository_paths:
+      - curriculum/v3.0.0/ateliers/index.html
+      - curriculum/v3.0.0/ateliers/debut.js
+      - curriculum/v3.0.0/ateliers/milieu.js
+      - curriculum/v3.0.0/ateliers/fin.js
+    status: mapped
+    remains_to_complete:
+      - Chaque apprenant doit fournir sa propre explication et suivre les contrôles de la journée épinglée.
+
   - id: phase-00-current-architecture
     guide_phase: 0
     guide_deliverables:

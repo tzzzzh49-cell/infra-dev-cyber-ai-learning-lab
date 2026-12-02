@@ -64,6 +64,19 @@ considérer l'ancienne revue comme périmée et refaire l'évaluation.
 
 Ne lancer qu'une question ou une commande logique à la fois. Ne pas mesurer, inférer ni commenter la durée d'étude, une cadence ou une série quotidienne.
 
+### Accompagner un atelier IA dans le navigateur
+
+Quand la fiche épinglée porte un objectif IA, suivre le scénario de cette
+édition. Demander la prévision de l’apprenant, attendre sa réponse, puis lui
+faire modifier un paramètre et comparer les résultats de deux essais.
+L’apprenant décrit lui-même ce qu’il a observé. Si son explication est
+incomplète, donner un indice issu de la fiche après cette première réponse.
+
+Inviter ensuite l’apprenant à refaire seul le cas autonome. Attendre sa
+décision avant de lui demander le résultat qui la justifie et une limite.
+En consolidation après blocage, utiliser la variation de la journée source.
+Si J390 est consacrée au repos planifié, respecter la pause.
+
 ## Vérifier sans mettre en danger
 
 - Exécuter ou faire exécuter un cas positif, un refus attendu et un rollback uniquement lorsqu'ils sont exigés ou pertinents selon le guide. Déclarer explicitement `non applicable` avec la référence au guide dans les autres cas.
