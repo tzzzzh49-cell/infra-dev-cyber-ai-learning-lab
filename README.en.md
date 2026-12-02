@@ -10,17 +10,23 @@ produce evidence-backed hypotheses under human approval.
 
 ## Start here
 
-**Try a hands-on AI exercise in your browser.** In your local copy, open
-[`curriculum/v3.0.0/ateliers/index.html`](curriculum/v3.0.0/ateliers/index.html).
-From GitHub, choose **Code → Download ZIP**, extract the entire folder and
-open that file. Pick a day, predict an outcome, compare two trials and test
-your reasoning on a fresh case. The exercises use fictional data and run offline.
-If your browser blocks local files, follow the [local server instructions in French](TUTORIEL.md#pratiquer-lia-pendant-une-séance).
+**Start the campaign in your browser.** From GitHub, choose **Code → Download
+ZIP** and extract the folder, or use your existing Git checkout. With Python 3.11 or later
+and Make installed, run this command in the folder containing the `Makefile`.
 
-**For a ten-minute introduction, select J007.** Six readings show the response
-time of a fictional service. Predict what happens if an alert requires three
-votes instead of two. Find a reading whose classification changed and explain
-what that decision could cost the team.
+```bash
+make campagne
+```
+
+Open the personal link printed in the terminal. The ten-minute introduction
+uses J007 to explore when a slow service deserves an alert. Compare two
+settings on six fictional readings and try a fresh case on your own. Continue
+with J001 afterwards. Your browser keeps your notebook for the next session.
+[Campaign and notebook instructions in French](TUTORIEL.md#jouer-la-campagne).
+
+**For free practice**, open the [workshop selector](curriculum/v3.0.0/ateliers/index.html)
+in your extracted copy. Pick any day to practise or repeat an exercise offline.
+[Local workshop instructions in French](TUTORIEL.md#pratiquer-lia-pendant-une-séance).
 
 Each of the 370 main days budgets one hour for hands-on AI and one hour for
 the technical topic. Working consolidation sessions use the same split.
@@ -67,6 +73,11 @@ Professor mode is enabled only through an explicit `$aegis-professor`
 invocation. Ordinary Codex work remains ordinary development work.
 
 ## Lab and maintainer commands
+
+To test the campaign after a change, run `make test-campagne` with Python 3.12 and
+Node.js 22.7 or later. It checks local server access, the page and its assets,
+the catalogue of 390 missions, workshop calculations, and notebook storage,
+export and import.
 
 The existing FastAPI, Docker Compose, diagnostics, Ansible, security CI, VPS,
 mTLS, OIDC and Restic material remains available as lab support. Existing work

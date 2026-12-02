@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#111c1e">
+  <title>AegisOps · Poste de commandement</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/mission.css">
+  <link rel="stylesheet" href="/carte.css">
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <aside class="sidebar">
+    <a class="brand" href="#accueil" aria-label="AegisOps, accueil">
+      <img src="/favicon.svg" alt="" width="39" height="43">
+      <span>Aegis<span class="brand-light">Ops</span><small>Académie</small></span>
+    </a>
+    <nav class="navigation" aria-label="Menu principal">
+      <a href="#accueil" data-page="accueil"><i data-icon="dashboard"></i>Accueil</a>
+      <a href="#carte" data-page="carte"><i data-icon="map"></i>Carte des lieux</a>
+      <a href="#carnet" data-page="carnet"><i data-icon="notebook"></i>Mon carnet</a>
+    </nav>
+    <div class="side-foot">
+      <a class="side-progress" href="#carnet"><i data-icon="flag"></i><strong>Ma progression</strong><span id="side-count"></span><progress id="journeys" max="390" value="0">0 / 390</progress></a>
+      <span class="guide-version" id="edition"></span>
+    </div>
+  </aside>
+  <div class="shell">
+    <header class="topbar"><div class="breadcrumb"><i data-icon="layers"></i><span>Campagne</span><span class="slash">/</span><strong id="crumb">Accueil</strong></div><span class="session"><span></span>Session locale</span></header>
+    <main id="contenu" tabindex="-1">
+      <p class="loading" role="status">Ouverture de la campagne…</p>
+      <noscript>Active JavaScript dans ton navigateur pour jouer les missions.</noscript>
+    </main>
+    <p id="storage-notice" class="storage-notice" role="status" hidden></p>
+  </div>
+  <script src="/data-init.js"></script>
+  <script src="/ateliers/debut.js"></script>
+  <script src="/ateliers/milieu.js"></script>
+  <script src="/ateliers/fin.js"></script>
+  <script src="/ateliers/moteur.js"></script>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

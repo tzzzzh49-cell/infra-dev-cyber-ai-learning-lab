@@ -5,10 +5,53 @@ construire le lab et produire une preuve GitHub vérifiable.
 
 ## Démarrage express
 
-- Pour manipuler des données dès maintenant, ouvre le [carnet d’ateliers IA](curriculum/v3.0.0/ateliers/index.html) dans ta copie locale décompressée. Le sélecteur permet de retrouver une journée par son numéro.
-- Pour découvrir le déroulement avant de configurer ton poste, lis [l'exemple de première séance](#10-exemple--commencer-j001).
-- Pour commencer dans ton propre terminal, suis la [préparation du poste](#2-ce-quil-faut-préparer).
-- Pour reprendre, lance `make learn` depuis la racine du dépôt. Le cockpit te présente la prochaine étape de ta journée active.
+- **Jouer la campagne et garder mon carnet.** Lance `make campagne`, puis ouvre le lien indiqué. [Découvrir la campagne](#jouer-la-campagne).
+- **Choisir un atelier librement.** Ouvre le [sélecteur de journée](curriculum/v3.0.0/ateliers/index.html) dans ta copie locale décompressée.
+- **Travailler sur ma journée officielle avec Codex.** Lis [l’exemple J001](#10-exemple--commencer-j001), puis [prépare ton poste](#2-ce-quil-faut-préparer). Lance `make learn` pour commencer ou reprendre dans le terminal.
+
+### Jouer la campagne
+
+Sur la machine où tu utilises ton navigateur, ouvre un terminal à la racine
+de ta copie du dépôt. Python 3.11 ou plus récent, Make et un navigateur suffisent pour cette
+première découverte.
+
+```bash
+make campagne
+```
+
+Si Python 3.11 ou plus récent est installé et que Make manque sur ton poste, la commande
+équivalente depuis ce dossier est `python3 -m tools.campaign_server`.
+
+Le serveur écoute sur `127.0.0.1:8766`. Ouvre **le lien complet affiché dans le
+terminal**, qui contient une clé personnelle renouvelée à chaque lancement.
+Garde ce terminal ouvert pendant ta séance et garde ce lien pour toi.
+
+À l’accueil, choisis **Jouer ma première mission** pour ouvrir **Première alerte**,
+l’initiation tirée de J007. Tu examines six temps de réponse
+d’un service fictif, fais une prédiction et compares deux seuils d’alerte.
+Essaie ensuite seul sur un cas inédit. Poursuis en J001 pour commencer le
+parcours. La carte relie les lieux de la PME aux quatorze chapitres et aux
+consolidations.
+
+Lors d’une journée, réalise la mission technique dans ton propre terminal.
+Dans l’atelier IA, compare les résultats de deux essais, puis explique le cas
+inédit avec tes mots. Après le premier essai, ouvre **Préparer mon échange avec
+Codex CLI**. Lance `codex` dans le terminal du dépôt, puis colle le résumé dans
+la conversation. La touche **c** du cockpit officiel ouvre le professeur Codex
+pour la journée active. Pour une journée officielle,
+consigne ta prévision et tes observations dans le journal `learner.md` ouvert
+par `make learn`.
+
+Le carnet de campagne conserve ta progression dans le profil du navigateur
+utilisé. Pour le retrouver plus tard, arrête le serveur avec **Ctrl+C**,
+relance `make campagne` et ouvre le nouveau lien dans ce même profil. Pour
+changer de navigateur ou conserver une copie, ouvre **Mon carnet** et choisis
+**Exporter mon carnet**. Dans le nouveau profil, utilise **Importer un carnet**
+et sélectionne le fichier JSON sauvegardé.
+L’import remplace le carnet de ce profil. Si tu veux aussi garder le carnet
+actuel, exporte-le avant l’import.
+Si le navigateur signale que le stockage est indisponible, exporte le carnet
+avant de fermer l’onglet.
 
 ## 1. Les règles essentielles
 
@@ -388,7 +431,8 @@ Pour démarrer cette séance dans ton terminal, passe à la [préparation du pos
 
 | Besoin | Fichier ou commande |
 | --- | --- |
-| Commencer ou reprendre | `make learn` |
+| Jouer la campagne et reprendre mon carnet | `make campagne` |
+| Reprendre la journée officielle | `make learn` |
 | Diagnostiquer les prérequis | `make learn-doctor` |
 | Guide actif | [`curriculum/active.json`](curriculum/active.json) |
 | Fiche pédagogique | [`Guide_370_jours_RNCP41996_Secure_AI_Ops_pas_a_pas.md`](curriculum/v3.0.0/Guide_370_jours_RNCP41996_Secure_AI_Ops_pas_a_pas.md) |
