@@ -28,11 +28,11 @@ define run_diag_curl
 endef
 
 help:
-	@echo "Pour commencer ou reprendre l'apprentissage :"
+	@echo "Pour commencer ou reprendre :"
 	@echo ""
-	@echo "  make learn"
+	@echo "  make campagne   Jouer la campagne dans le navigateur et retrouver ton carnet"
+	@echo "  make learn      Ouvrir ta journée officielle dans le cockpit"
 	@echo ""
-	@echo "Le premier lancement vérifie automatiquement les prérequis."
 	@echo "Pour les commandes techniques du lab : make help-dev"
 
 help-dev:
@@ -40,6 +40,7 @@ help-dev:
 	@echo ""
 	@echo "  make help              Affiche l'entrée apprenant"
 	@echo "  make help-dev          Affiche cette aide technique"
+	@echo "  make campagne          Démarre la campagne dans ton navigateur local"
 	@echo "  make learn             Démarre ou reprend la journée active"
 	@echo "  make learn-doctor      Vérifie tous les prérequis"
 	@echo "  make learn-check       Valide les contrats de preuve"
@@ -77,12 +78,17 @@ help-dev:
 	@echo "  make ansible-check     Lance le playbook Ansible en mode check"
 	@echo "  make setup-dev         Prépare l'environnement Python de développement"
 	@echo "  make test              Lance les tests Python"
+	@echo "  make test-campagne     Teste le serveur, le catalogue, les ateliers et le carnet"
 	@echo "  make clean             Nettoyage léger"
 	@echo ""
 	@echo "Variable utile :"
 	@echo "  APP_URL=$(APP_URL)"
 	@echo "  MTLS_DIR=$(MTLS_DIR)"
 	@echo "  PUBLIC_URL=https://<LAB_DOMAIN>"
+
+.PHONY: campagne
+campagne:
+	$(PYTHON) -m tools.campaign_server
 
 learn:
 	$(PYTHON) tools/learn.py run
@@ -210,6 +216,11 @@ test: setup-dev
 .PHONY: test-ateliers
 test-ateliers:
 	node --test app/tests/ai-workshops.test.cjs
+
+.PHONY: test-campagne
+test-campagne: setup-dev test-ateliers
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=. $(VENV_PYTHON) -m pytest -p no:cacheprovider app/tests/test_campaign_*.py
+	node --test app/tests/campaign-notebook.test.mjs
 
 clean:
 	$(COMPOSE) down

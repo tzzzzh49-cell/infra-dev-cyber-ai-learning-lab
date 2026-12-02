@@ -11,18 +11,24 @@ produire des hypothèses sourcées avec validation humaine.
 
 ## Commencer ici
 
-**Essaie un atelier d’IA dans ton navigateur.** Depuis ta copie du dépôt, ouvre
-[`curriculum/v3.0.0/ateliers/index.html`](curriculum/v3.0.0/ateliers/index.html).
-Si tu lis cette page sur GitHub, utilise **Code → Download ZIP**, décompresse le
-dossier entier et ouvre ce fichier. Choisis une journée, fais une prévision,
-compare deux essais et vérifie ton raisonnement sur un cas inédit. Les données
-sont fictives et les calculs fonctionnent hors ligne. Si ton navigateur bloque
-les fichiers locaux, suis les [instructions pour l’ouvrir sur ta machine](TUTORIEL.md#pratiquer-lia-pendant-une-séance).
+**Commence par la campagne dans ton navigateur.** Télécharge le dépôt depuis
+GitHub avec **Code → Download ZIP** et décompresse-le, ou utilise ta copie
+Git existante. Dans le dossier qui contient le `Makefile`, lance la commande
+suivante avec Python 3.11 ou plus récent et Make installés.
 
-**Pour un premier essai de dix minutes, choisis J007.** Six relevés donnent le
-temps de réponse d’un service fictif. Prédis ce qui se passera si tu exiges
-trois votes au lieu de deux pour déclencher une alerte. Repère ensuite un
-relevé dont le classement a changé. Que coûterait cette décision à l’équipe ?
+```bash
+make campagne
+```
+
+Ouvre le lien personnel affiché dans le terminal. La mission d’initiation J007 dure
+environ dix minutes. Tu décides quand signaler un service trop lent. Tu compares
+deux réglages sur six relevés fictifs et tu essaies seul sur un nouveau cas.
+Poursuis ensuite avec J001. Ton carnet reste dans ton navigateur pour la
+prochaine séance. [Lancer la campagne et sauvegarder le carnet](TUTORIEL.md#jouer-la-campagne).
+
+**Pour pratiquer librement**, ouvre le [sélecteur d’ateliers](curriculum/v3.0.0/ateliers/index.html)
+dans ta copie décompressée. Tu peux choisir directement une journée et refaire
+son exercice hors ligne. [Ouvrir les ateliers sur ta machine](TUTORIEL.md#pratiquer-lia-pendant-une-séance).
 
 Les 370 journées principales consacrent chacune **une heure à la pratique de
 l’IA et une heure au sujet technique**. Les consolidations travaillées gardent
@@ -80,6 +86,12 @@ La correspondance entre le guide et le dépôt se trouve dans
 version active du guide dans [`learning/roadmap.md`](learning/roadmap.md).
 
 ## Maintenance du lab
+
+Pour tester la campagne après une modification, lance `make test-campagne` avec
+Python 3.12 et Node.js 22.7 ou plus récent. La commande vérifie l’accès local au
+serveur, le chargement de la page et de ses ressources, le catalogue des 390
+missions, les calculs des ateliers et la sauvegarde, l’export et l’import du
+carnet.
 
 Les commandes techniques restent disponibles sans encombrer le parcours :
 
