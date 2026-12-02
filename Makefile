@@ -207,5 +207,9 @@ setup-dev: $(VENV_PYTHON)
 test: setup-dev
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=. $(VENV_PYTHON) -m pytest -p no:cacheprovider app/tests -v
 
+.PHONY: test-ateliers
+test-ateliers:
+	node --test app/tests/ai-workshops.test.cjs
+
 clean:
 	$(COMPOSE) down

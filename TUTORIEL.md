@@ -5,6 +5,7 @@ construire le lab et produire une preuve GitHub vérifiable.
 
 ## Démarrage express
 
+- Pour manipuler des données dès maintenant, ouvre le [carnet d’ateliers IA](curriculum/v3.0.0/ateliers/index.html) dans ta copie locale décompressée. Le sélecteur permet de retrouver une journée par son numéro.
 - Pour découvrir le déroulement avant de configurer ton poste, lis [l'exemple de première séance](#10-exemple--commencer-j001).
 - Pour commencer dans ton propre terminal, suis la [préparation du poste](#2-ce-quil-faut-préparer).
 - Pour reprendre, lance `make learn` depuis la racine du dépôt. Le cockpit te présente la prochaine étape de ta journée active.
@@ -38,6 +39,41 @@ limite. La progression publique n'est ni une note, ni une certification.
 > État actuel du dépôt : seule la phase 0, de J001 à J010, est activée. Le
 > cockpit refusera d'ouvrir une phase future tant que son audit et son
 > versionnement ne seront pas terminés.
+
+### Pratiquer l’IA pendant une séance
+
+Si ton navigateur géré bloque l’ouverture des fichiers locaux, lance le petit
+serveur de Python depuis la racine du dépôt. Garde ce terminal ouvert et saisis
+`http://127.0.0.1:8765/` dans le navigateur. Les exercices restent sur ta
+machine. Utilise Ctrl+C dans le terminal pour arrêter le serveur.
+
+```bash
+python3 -m http.server 8765 --bind 127.0.0.1 --directory curriculum/v3.0.0/ateliers
+```
+
+Sur une journée de deux heures, garde une heure pour le sujet technique et
+une heure pour l’atelier IA de la fiche. Une consolidation travaillée réserve
+45 à 60 minutes à chacun des deux volets. La feuille de route indique la
+capacité que tu vas exercer pour chaque journée.
+
+1. **Prévoir (10 min).** Lis le cas fictif et les données de départ. En une
+   phrase, annonce le résultat que tu attends et ce qui te fait le penser.
+2. **Comparer (25 min).** Calcule un premier résultat, change un paramètre
+   ou la requête, puis observe le deuxième résultat. Choisis un exemple qui
+   explique la différence. Tu peux reprendre la question du professeur avec
+   la touche `c` du cockpit et lui donner le résumé de tes essais.
+3. **Réessayer seul (15 min).** Utilise le nouveau cas proposé par l’atelier.
+   Prends une décision et justifie-la avant de vérifier. En cas d’écart,
+   repère la mesure ou le passage qui aurait pu changer ta décision.
+4. **Expliquer (10 min).** Dans la journée officielle, conserve ton
+   interprétation et une limite du modèle dans ton propre journal. Le
+   navigateur calcule les résultats localement. Le professeur utilise ta
+   session Codex CLI habituelle.
+
+Pour une journée déjà commencée, ouvre l’atelier indiqué par le cockpit de
+cette journée. En consolidation après un blocage, le lien du cockpit reprend
+le sujet bloqué avec une variante. Un essai libre dans le navigateur n’inscrit
+aucune journée au registre des preuves.
 
 ## 2. Ce qu'il faut préparer
 
@@ -344,7 +380,7 @@ Enregistre ton texte, puis relance `make learn`. Suis l'action indiquée par le
 cockpit. Lorsqu'il te présente un contrôle de J001, exécute-le puis note le
 résultat utile dans **Mes observations**. Tu construis ainsi une photographie
 datée de ton lab. La procédure complète, ses livrables et ses contrôles
-figurent dans la [fiche J001 du guide](curriculum/v2.1.0/Guide_370_jours_RNCP41996_Secure_AI_Ops_pas_a_pas.md#jour-001--phase-0---jour-01--semaine-1-j1).
+figurent dans la [fiche J001 du guide](curriculum/v3.0.0/Guide_370_jours_RNCP41996_Secure_AI_Ops_pas_a_pas.md#jour-001--phase-0---jour-01--semaine-1-j1).
 
 Pour démarrer cette séance dans ton terminal, passe à la [préparation du poste](#2-ce-quil-faut-préparer).
 
@@ -355,7 +391,7 @@ Pour démarrer cette séance dans ton terminal, passe à la [préparation du pos
 | Commencer ou reprendre | `make learn` |
 | Diagnostiquer les prérequis | `make learn-doctor` |
 | Guide actif | [`curriculum/active.json`](curriculum/active.json) |
-| Fiche pédagogique | [`Guide_370_jours_RNCP41996_Secure_AI_Ops_pas_a_pas.md`](curriculum/v2.1.0/Guide_370_jours_RNCP41996_Secure_AI_Ops_pas_a_pas.md) |
+| Fiche pédagogique | [`Guide_370_jours_RNCP41996_Secure_AI_Ops_pas_a_pas.md`](curriculum/v3.0.0/Guide_370_jours_RNCP41996_Secure_AI_Ops_pas_a_pas.md) |
 | Journal de la journée | `learning/days/JNNN/learner.md` |
 | Vue des 390 journées | [`learning/roadmap.md`](learning/roadmap.md) |
 | Correspondance guide/lab | [`learning/lab-map.yml`](learning/lab-map.yml) |

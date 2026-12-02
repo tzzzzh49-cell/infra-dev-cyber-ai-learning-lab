@@ -65,6 +65,10 @@ jobs:
       - name: Tests
         run: make test
 
+      - name: Offline AI workshops
+        if: matrix.python-version == '3.12'
+        run: make test-ateliers
+
       - name: FastAPI routes match OpenAPI
         run: make check-api-contract
 

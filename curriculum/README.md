@@ -8,10 +8,13 @@ progression quotidienne, ni les sorties du lab.
 [`active.json`](active.json) désigne la version active du guide, son empreinte
 SHA-256 et les phases auditées. Le cockpit lit ce manifeste automatiquement.
 
-Les dossiers `v1.0.0/`, `v2.0.0/` et `v2.1.0/` sont des versions complètes du
-guide :
+L’édition 3.0.0 associe un [atelier local](v3.0.0/ateliers/index.html)
+à chaque journée. Les jeux de données fictifs, les options du modèle et les
+cas à résoudre sont distribués avec cette édition. Depuis la copie locale,
+ouvre le fichier dans un navigateur pour commencer.
 
-- la version marquée `active` dans le manifeste est la seule créditable ;
+- une nouvelle journée utilise la version active du guide ;
+- une tentative épinglée à une version `superseded-creditable` conserve sa fiche et le périmètre d’audit de cette version ;
 - les versions historiques ou remplacées restent immuables ;
 - une évolution suit la politique SemVer décrite dans `active.json`.
 
