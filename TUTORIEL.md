@@ -3,26 +3,55 @@
 Ce tutoriel explique comment utiliser ce dépôt pour apprendre avec le guide,
 construire le lab et produire une preuve GitHub vérifiable.
 
-La commande principale est :
-
-```bash
-make learn
-```
-
-Le cockpit te montre une seule étape à la fois. Tu n'as donc pas besoin de
-mémoriser tout le fonctionnement du dépôt avant de commencer.
-
 ## Démarrage express
 
-Si tu veux aller directement à l'essentiel :
+- **Jouer la campagne et garder mon carnet.** Lance `make campagne`, puis ouvre le lien indiqué. [Découvrir la campagne](#jouer-la-campagne).
+- **Choisir un atelier librement.** Ouvre le [sélecteur de journée](curriculum/v3.0.0/ateliers/index.html) dans ta copie locale décompressée.
+- **Travailler sur ma journée officielle avec Codex.** Lis [l’exemple J001](#10-exemple--commencer-j001), puis [prépare ton poste](#2-ce-quil-faut-préparer). Lance `make learn` pour commencer ou reprendre dans le terminal.
 
-1. ouvre un terminal dans le dépôt ;
-2. lance `make learn` ;
-3. réponds aux questions de configuration du premier lancement ;
-4. complète uniquement la rubrique ouverte dans `learner.md` ;
-5. relance `make learn` après chaque action proposée.
+### Jouer la campagne
 
-Le reste de ce tutoriel explique ces étapes et les garde-fous associés.
+Sur la machine où tu utilises ton navigateur, ouvre un terminal à la racine
+de ta copie du dépôt. Python 3.11 ou plus récent, Make et un navigateur suffisent pour cette
+première découverte.
+
+```bash
+make campagne
+```
+
+Si Python 3.11 ou plus récent est installé et que Make manque sur ton poste, la commande
+équivalente depuis ce dossier est `python3 -m tools.campaign_server`.
+
+Le serveur écoute sur `127.0.0.1:8766`. Ouvre **le lien complet affiché dans le
+terminal**, qui contient une clé personnelle renouvelée à chaque lancement.
+Garde ce terminal ouvert pendant ta séance et garde ce lien pour toi.
+
+À l’accueil, choisis **Jouer ma première mission** pour ouvrir **Première alerte**,
+l’initiation tirée de J007. Tu examines six temps de réponse
+d’un service fictif, fais une prédiction et compares deux seuils d’alerte.
+Essaie ensuite seul sur un cas inédit. Poursuis en J001 pour commencer le
+parcours. La carte relie les lieux de la PME aux quatorze chapitres et aux
+consolidations.
+
+Lors d’une journée, réalise la mission technique dans ton propre terminal.
+Dans l’atelier IA, compare les résultats de deux essais, puis explique le cas
+inédit avec tes mots. Après le premier essai, ouvre **Préparer mon échange avec
+Codex CLI**. Lance `codex` dans le terminal du dépôt, puis colle le résumé dans
+la conversation. La touche **c** du cockpit officiel ouvre le professeur Codex
+pour la journée active. Pour une journée officielle,
+consigne ta prévision et tes observations dans le journal `learner.md` ouvert
+par `make learn`.
+
+Le carnet de campagne conserve ta progression dans le profil du navigateur
+utilisé. Pour le retrouver plus tard, arrête le serveur avec **Ctrl+C**,
+relance `make campagne` et ouvre le nouveau lien dans ce même profil. Pour
+changer de navigateur ou conserver une copie, ouvre **Mon carnet** et choisis
+**Exporter mon carnet**. Dans le nouveau profil, utilise **Importer un carnet**
+et sélectionne le fichier JSON sauvegardé.
+L’import remplace le carnet de ce profil. Si tu veux aussi garder le carnet
+actuel, exporte-le avant l’import.
+Si le navigateur signale que le stockage est indisponible, exporte le carnet
+avant de fermer l’onglet.
 
 ## 1. Les règles essentielles
 
@@ -54,46 +83,65 @@ limite. La progression publique n'est ni une note, ni une certification.
 > cockpit refusera d'ouvrir une phase future tant que son audit et son
 > versionnement ne seront pas terminés.
 
+### Pratiquer l’IA pendant une séance
+
+Si ton navigateur géré bloque l’ouverture des fichiers locaux, lance le petit
+serveur de Python depuis la racine du dépôt. Garde ce terminal ouvert et saisis
+`http://127.0.0.1:8765/` dans le navigateur. Les exercices restent sur ta
+machine. Utilise Ctrl+C dans le terminal pour arrêter le serveur.
+
+```bash
+python3 -m http.server 8765 --bind 127.0.0.1 --directory curriculum/v3.0.0/ateliers
+```
+
+Sur une journée de deux heures, garde une heure pour le sujet technique et
+une heure pour l’atelier IA de la fiche. Une consolidation travaillée réserve
+45 à 60 minutes à chacun des deux volets. La feuille de route indique la
+capacité que tu vas exercer pour chaque journée.
+
+1. **Prévoir (10 min).** Lis le cas fictif et les données de départ. En une
+   phrase, annonce le résultat que tu attends et ce qui te fait le penser.
+2. **Comparer (25 min).** Calcule un premier résultat, change un paramètre
+   ou la requête, puis observe le deuxième résultat. Choisis un exemple qui
+   explique la différence. Tu peux reprendre la question du professeur avec
+   la touche `c` du cockpit et lui donner le résumé de tes essais.
+3. **Réessayer seul (15 min).** Utilise le nouveau cas proposé par l’atelier.
+   Prends une décision et justifie-la avant de vérifier. En cas d’écart,
+   repère la mesure ou le passage qui aurait pu changer ta décision.
+4. **Expliquer (10 min).** Dans la journée officielle, conserve ton
+   interprétation et une limite du modèle dans ton propre journal. Le
+   navigateur calcule les résultats localement. Le professeur utilise ta
+   session Codex CLI habituelle.
+
+Pour une journée déjà commencée, ouvre l’atelier indiqué par le cockpit de
+cette journée. En consolidation après un blocage, le lien du cockpit reprend
+le sujet bloqué avec une variante. Un essai libre dans le navigateur n’inscrit
+aucune journée au registre des preuves.
+
 ## 2. Ce qu'il faut préparer
 
-Place-toi à la racine du dépôt :
+Ouvre un terminal dans ta copie du dépôt, dans le dossier contenant le
+`Makefile` et ce tutoriel. Prépare les éléments suivants avant la saisie.
 
-```bash
-cd /opt/infra-dev-cyber-ai-learning-lab
-```
+| Élément | À quoi il sert |
+| --- | --- |
+| Python 3, Make et Git | Lancer le cockpit et suivre les versions de ton travail. |
+| GitHub CLI (`gh`) avec une session active et un dépôt public | Vérifier la visibilité du dépôt et suivre ta journée sur GitHub. |
+| Éditeur de texte et Codex CLI (`codex`) | Ouvrir le journal à la rubrique demandée et, avec la touche `c`, consulter le professeur. |
+| Signature Git personnelle au format SSH | Relier les jalons signés à ta clé personnelle. Charge la clé dans `ssh-agent` et configure sa clé publique et le fichier des signataires autorisés. |
+| `age`, clé **publique** dédiée et GNU tar avec Zstandard | Archiver et chiffrer les preuves brutes avant leur stockage. La clé publique demandée commence par `age1`. |
+| Trois alias SSH pseudonymes | Désigner le poste Fedora, la VM Ubuntu et le VPS. Les valeurs proposées sont `fedora-lab`, `ubuntu-lab` et `vps-lab`. |
+| Deux dossiers existants hors du dépôt, sur des systèmes de fichiers distincts | Conserver une copie principale et une copie de secours hors ligne de chaque archive chiffrée. |
 
-Le premier `make learn` vérifie notamment :
+Le [contrat technique du cockpit](docs/learning-cockpit.md) détaille la
+configuration de la signature personnelle. Pour obtenir le diagnostic complet
+des prérequis, lance `make learn-doctor`.
 
-- Git et la visibilité publique du dépôt GitHub ;
-- GitHub CLI avec une session active ;
-- un éditeur de texte ;
-- une signature Git personnelle ;
-- `age` et GNU tar avec la prise en charge de Zstandard ;
-- trois alias SSH pseudonymes pour Fedora, Ubuntu et le VPS ;
-- deux emplacements de preuve chiffrée hors du dépôt et placés sur deux systèmes
-  de fichiers distincts.
-
-La configuration locale est enregistrée dans `.learning/local.json`. Ce fichier
-est ignoré par Git et ne doit contenir ni clé privée, ni adresse réelle, ni
-secret.
-
-Au premier lancement, prépare :
-
-- les alias de tes machines, par exemple `fedora-lab`, `ubuntu-lab` et
-  `vps-lab` ;
-- une clé publique `age` dédiée commençant par `age1` ;
-- un dossier principal hors du dépôt pour les preuves chiffrées ;
-- un second dossier sur un support ou système de fichiers distinct.
-
-Pour afficher le diagnostic complet sans démarrer une journée :
-
-```bash
-make learn-doctor
-```
-
-Lis chaque ligne en erreur, corrige seulement le prérequis indiqué, puis relance
-la même commande. La procédure détaillée pour la signature personnelle se trouve
-dans [`docs/learning-cockpit.md`](docs/learning-cockpit.md).
+Dans un terminal interactif, lance `make learn`. Le premier lancement demande
+tes alias, ta clé publique `age` et les emplacements des deux dossiers. Le cockpit
+enregistre ces réglages dans `.learning/local.json`, ignoré par Git. Fournis
+uniquement les renseignements demandés, en gardant les clés privées et les
+adresses réelles hors de ce fichier.
 
 ## 3. Démarrer ou reprendre une journée
 
@@ -103,21 +151,15 @@ Dans un terminal interactif, lance :
 make learn
 ```
 
-Cette commande reprend automatiquement la journée active. Elle affiche :
+Lis d'abord le titre et l'objectif de la journée pour situer une éventuelle
+demande de création d'issue publique sur GitHub. Le cockpit indique aussi ta
+progression, le garde-fou et la prochaine action.
 
-- le numéro et le titre de la journée ;
-- la progression, qui n'est pas une note ;
-- l'objectif observable ;
-- le garde-fou ;
-- la prochaine rubrique ou commande à traiter.
-
-Le cockpit ouvre ensuite le fichier suivant à la bonne rubrique :
-
-```text
-learning/days/JNNN/learner.md
-```
-
-`JNNN` représente la journée active, par exemple `J001`.
+Lorsqu'une rubrique est attendue, appuie sur **Entrée** pour ouvrir
+`learning/days/JNNN/learner.md` à cet endroit, ou sur **c** pour réfléchir
+avec le professeur. `JNNN` désigne la journée affichée. Après chaque action,
+relance `make learn` pour poursuivre. La [liste des touches](#7-comprendre-le-menu)
+décrit les autres choix.
 
 Si tu veux seulement afficher l'étape sans ouvrir l'éditeur :
 
@@ -268,7 +310,9 @@ les trois conditions suivantes ne sont pas réunies :
 
 ## 7. Comprendre le menu
 
-Lorsque le cockpit attend une décision, les raccourcis principaux sont :
+Lorsque le cockpit attend une rubrique, **Entrée** ouvre ton journal et **c**
+lance le professeur. Si tu saisis une touche inconnue, le menu s'affiche de
+nouveau pour te laisser choisir.
 
 | Touche | Action |
 | --- | --- |
@@ -310,8 +354,10 @@ Exécute :
 make learn-doctor
 ```
 
-Corrige uniquement les contrôles marqués comme bloquants. Ne désactive pas un
-garde-fou pour faire disparaître l'erreur.
+Lis le nom du contrôle bloquant et la correction proposée. Pour un réglage
+local invalide, relance `make learn` dans un terminal et corrige le champ
+indiqué. Vérifie le résultat avec `make learn-doctor`, puis reprends la séance
+avec `make learn`.
 
 ### Je suis bloqué depuis 30 minutes
 
@@ -359,32 +405,37 @@ fichiers et demande de l'aide si leur origine n'est pas claire.
 
 ## 10. Exemple : commencer J001
 
-La première journée active porte sur le périmètre, les règles de sécurité et la
-baseline du lab.
+Après les contrôles du poste, voici les repères que tu verras pour une
+première journée dont le journal est encore vide.
 
-1. Lance `make learn`.
-2. Lis l'objectif et le garde-fou affichés.
-3. Écris ta prévision avant toute modification.
-4. Observe autant que possible Fedora, Ubuntu, le VPS et le dépôt en lecture
-   seule.
-5. Suis les commandes de la fiche une par une.
-6. Produis les livrables demandés par J001 sans inventer de critère absent du
-   guide.
-7. Explique tes observations, ton test et ton rollback.
-8. Choisis toi-même le statut de la journée.
-9. Exécute les commandes Git proposées et relance `make learn` après chacune.
+| Dans le cockpit | Pour J001 |
+| --- | --- |
+| Journée et objectif | Définir le périmètre, les règles de sécurité et le journal de bord. |
+| Garde-fou | Observer le poste Fedora, la VM Ubuntu, le VPS et le dépôt en lecture seule autant que possible. Garder les services dans leur état initial. |
+| Prochaine rubrique | **Ma prévision** |
 
-Le tutoriel ne fournit volontairement aucune réponse à J001 : la preuve doit
-venir de ton observation et de ton explication.
+Ton premier geste est d'appuyer sur **Entrée** pour ouvrir
+`learning/days/J001/learner.md` à **Ma prévision**. Avant la première commande,
+écris ce que tu penses observer et pourquoi. Si tu veux discuter de la consigne,
+appuie sur **c** dans le menu pour demander un indice au professeur Codex.
+
+Enregistre ton texte, puis relance `make learn`. Suis l'action indiquée par le
+cockpit. Lorsqu'il te présente un contrôle de J001, exécute-le puis note le
+résultat utile dans **Mes observations**. Tu construis ainsi une photographie
+datée de ton lab. La procédure complète, ses livrables et ses contrôles
+figurent dans la [fiche J001 du guide](curriculum/v3.0.0/Guide_370_jours_RNCP41996_Secure_AI_Ops_pas_a_pas.md#jour-001--phase-0---jour-01--semaine-1-j1).
+
+Pour démarrer cette séance dans ton terminal, passe à la [préparation du poste](#2-ce-quil-faut-préparer).
 
 ## 11. Où trouver les informations ?
 
 | Besoin | Fichier ou commande |
 | --- | --- |
-| Commencer ou reprendre | `make learn` |
+| Jouer la campagne et reprendre mon carnet | `make campagne` |
+| Reprendre la journée officielle | `make learn` |
 | Diagnostiquer les prérequis | `make learn-doctor` |
 | Guide actif | [`curriculum/active.json`](curriculum/active.json) |
-| Fiche pédagogique | [`Guide_370_jours_RNCP41996_Secure_AI_Ops_pas_a_pas.md`](curriculum/v2.1.0/Guide_370_jours_RNCP41996_Secure_AI_Ops_pas_a_pas.md) |
+| Fiche pédagogique | [`Guide_370_jours_RNCP41996_Secure_AI_Ops_pas_a_pas.md`](curriculum/v3.0.0/Guide_370_jours_RNCP41996_Secure_AI_Ops_pas_a_pas.md) |
 | Journal de la journée | `learning/days/JNNN/learner.md` |
 | Vue des 390 journées | [`learning/roadmap.md`](learning/roadmap.md) |
 | Correspondance guide/lab | [`learning/lab-map.yml`](learning/lab-map.yml) |

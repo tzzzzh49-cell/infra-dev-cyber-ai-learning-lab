@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ateliers IA · AegisOps Twin</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Aller à l’exercice</a>
+  <header class="masthead">
+    <div class="mast-inner">
+      <span class="brand">AegisOps Twin <span>/ Ateliers IA</span></span>
+      <label class="picker">Choisir une journée <select id="day" aria-label="Choisir une journée"></select></label>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <noscript>Active JavaScript dans ton navigateur pour manipuler les données et calculer les résultats.</noscript>
+    <p id="error" role="alert" hidden></p>
+    <section id="rest" class="panel" aria-labelledby="rest-heading" hidden>
+      <h2 id="rest-heading">Choisir sa consolidation J390</h2>
+      <p>Pour une journée de repos planifiée, tu peux fermer cet atelier. Pour une journée travaillée, ouvre le cas de consolidation.</p>
+      <button id="rest-start" type="button">Ouvrir le cas pratique</button>
+    </section>
+    <article id="workshop" hidden>
+      <header class="intro">
+        <p id="identifier" class="eyebrow"></p>
+        <h1 id="title"></h1>
+        <p id="context" class="lead"></p>
+        <p id="method"></p>
+      </header>
+      <section aria-labelledby="experiment-heading" class="panel">
+        <h2 id="experiment-heading">Expérimenter</h2>
+        <p id="instruction"></p>
+        <div id="observations"></div>
+        <form id="experiment-form">
+          <div id="settings"></div>
+          <label for="prediction">Avant le calcul, que prévois-tu et pourquoi&nbsp;?</label>
+          <textarea id="prediction" rows="2" required maxlength="1000"></textarea>
+          <button type="submit" id="run">Calculer mon premier essai</button>
+        </form>
+        <p id="feedback" aria-live="polite"></p>
+        <div id="results"></div>
+      </section>
+      <section id="tutor" aria-labelledby="tutor-heading" class="panel tutor" hidden>
+        <h2 id="tutor-heading">En discuter avec Codex</h2>
+        <p id="tutor-question"></p>
+        <p>Dans le cockpit, appuie sur <kbd>c</kbd>. Tu peux lui transmettre ce court résumé de tes essais.</p>
+        <label for="summary">Résumé à partager</label>
+        <textarea id="summary" readonly rows="4"></textarea>
+        <button id="copy" type="button" class="secondary">Copier le résumé</button>
+        <span id="copy-status" role="status"></span>
+      </section>
+      <section id="transfer" aria-labelledby="transfer-heading" class="panel" hidden>
+        <h2 id="transfer-heading">Résoudre un autre cas</h2>
+        <p id="challenge-prompt"></p>
+        <div id="challenge-data"></div>
+        <form id="challenge-form">
+          <label for="answer">Ta décision</label>
+          <select id="answer" required></select>
+          <label for="reason">Quel élément justifie ton choix&nbsp;?</label>
+          <textarea id="reason" rows="2" required maxlength="1000"></textarea>
+          <button type="submit">Vérifier ma décision</button>
+        </form>
+        <p id="challenge-result" aria-live="polite"></p>
+      </section>
+      <footer><button id="reset" type="button" class="secondary">Recommencer cet atelier</button></footer>
+    </article>
+  </main>
+  <script>window.ATELIERS = {};</script>
+  <script src="debut.js"></script>
+  <script src="milieu.js"></script>
+  <script src="fin.js"></script>
+  <script src="moteur.js"></script>
+  <script src="atelier.js"></script>
+</body>
+</html>

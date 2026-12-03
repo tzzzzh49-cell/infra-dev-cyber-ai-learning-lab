@@ -65,6 +65,12 @@ jobs:
       - name: Tests
         run: make test
 
+      - name: Offline AI workshops and campaign notebook
+        if: matrix.python-version == '3.12'
+        run: |
+          make test-ateliers
+          node --test app/tests/campaign-notebook.test.mjs
+
       - name: FastAPI routes match OpenAPI
         run: make check-api-contract
 

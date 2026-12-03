@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "active_version": "2.1.0",
-  "guide_path": "curriculum/v2.1.0/Guide_370_jours_RNCP41996_Secure_AI_Ops_pas_a_pas.md",
-  "sha256": "0442ff3a279cdcb39bd226de93e21dcbdc45ca942da18472827e277652b6d6d8",
+  "active_version": "3.0.0",
+  "guide_path": "curriculum/v3.0.0/Guide_370_jours_RNCP41996_Secure_AI_Ops_pas_a_pas.md",
+  "sha256": "5bfd9605158bf46b4bcc4eb95a2cefc9d2b12502961c1f2c7c8ead60a771cd13",
   "total_main_days": 370,
   "total_consolidation_days": 20,
   "audited_phases": [
@@ -11,8 +11,8 @@
   "global_contract_reviewed": true,
   "audit_reports": {
     "phase-0": {
-      "path": "curriculum/audits/phase-00-v2.1.0.md",
-      "sha256": "134551b16207c027096b962b60e5c76a8c46338c84144e4c16dfc66ba6a63b3c"
+      "path": "curriculum/audits/phase-00-v3.0.0.md",
+      "sha256": "9f3973534370aeaf499a31662b564e6a4d89b5d8a569b808b9524defde2fcec6"
     }
   },
   "source": {
@@ -45,7 +45,7 @@
       }
     },
     "2.1.0": {
-      "status": "active",
+      "status": "superseded-creditable",
       "guide_path": "curriculum/v2.1.0/Guide_370_jours_RNCP41996_Secure_AI_Ops_pas_a_pas.md",
       "sha256": "0442ff3a279cdcb39bd226de93e21dcbdc45ca942da18472827e277652b6d6d8",
       "derived_from": "2.0.0",
@@ -57,6 +57,22 @@
         "phase-0": {
           "path": "curriculum/audits/phase-00-v2.1.0.md",
           "sha256": "134551b16207c027096b962b60e5c76a8c46338c84144e4c16dfc66ba6a63b3c"
+        }
+      }
+    },
+    "3.0.0": {
+      "status": "active",
+      "guide_path": "curriculum/v3.0.0/Guide_370_jours_RNCP41996_Secure_AI_Ops_pas_a_pas.md",
+      "sha256": "5bfd9605158bf46b4bcc4eb95a2cefc9d2b12502961c1f2c7c8ead60a771cd13",
+      "derived_from": "2.1.0",
+      "active_audit_boundary": "phase-0",
+      "audited_phases": [
+        0
+      ],
+      "audit_reports": {
+        "phase-0": {
+          "path": "curriculum/audits/phase-00-v3.0.0.md",
+          "sha256": "9f3973534370aeaf499a31662b564e6a4d89b5d8a569b808b9524defde2fcec6"
         }
       }
     }

@@ -53,6 +53,8 @@ PLACEHOLDER_PREFIXES = (
     "_Les ",
 )
 SAFE_ALIAS = re.compile(r"^[A-Za-z][A-Za-z0-9._-]{0,63}$")
+AI_OBJECTIVE = re.compile(r"^\*\*Objectif IA[ \t]*:\*\*[ \t]*(.+)$", re.MULTILINE)
+LOCAL_ALIAS_LABELS = {"fedora": "Fedora", "ubuntu": "Ubuntu", "vps": "VPS"}
 AGE_RECIPIENT = re.compile(r"^age1[0-9a-z]{58}$")
 RAW_EVIDENCE_ID = re.compile(r"^j[0-9]{3}-[0-9a-f]{32}$")
 RAW_EVIDENCE_RETENTION = "one-year-after-pathway-completion"
@@ -102,6 +104,18 @@ class LearningError(RuntimeError):
 
 
 @dataclass(frozen=True)
+class AIWorkshop:
+    scenario: str
+    objective: str
+    question: str
+    page: Path
+
+    def location(self, root: Path, day_id: str) -> str:
+        variation = "" if day_id == self.scenario else "-reprise"
+        return f"{self.page.relative_to(root)}#{self.scenario}{variation}"
+
+
+@dataclass(frozen=True)
 class DayCard:
     day_id: str
     title: str
@@ -111,6 +125,7 @@ class DayCard:
     commands: tuple[str, ...]
     details: str
     references: tuple[str, ...] = ()
+    workshop: AIWorkshop | None = None
 
 
 @dataclass(frozen=True)
@@ -378,6 +393,18 @@ def _first(pattern: str, text: str, default: str) -> str:
     return " ".join(match.group(1).split()) if match else default
 
 
+def _guide_workshop(guide: Path, day_id: str, block: str) -> AIWorkshop | None:
+    objective = AI_OBJECTIVE.search(block)
+    if objective is None:
+        return None
+    return AIWorkshop(
+        day_id,
+        objective[1].strip(),
+        _first(r"^\*\*Question du tuteur\.\*\*[ \t]*([^\n]+)", block, ""),
+        guide.parent / "ateliers" / "index.html",
+    )
+
+
 def parse_day(guide: Path, day_id: str) -> DayCard:
     number = int(day_id.removeprefix("J"))
     text = guide.read_text(encoding="utf-8")
@@ -395,6 +422,11 @@ def parse_day(guide: Path, day_id: str) -> DayCard:
                 )
             work = " ".join(consolidation.group(1).split())
             validation = " ".join(consolidation.group(2).split())
+            workshop_block = re.search(
+                rf"^#### Atelier IA {day_id}[ \t]*$\n(.*?)(?=^#|\Z)",
+                text,
+                re.MULTILINE | re.DOTALL,
+            )
             return DayCard(
                 day_id=day_id,
                 title=work,
@@ -403,9 +435,12 @@ def parse_day(guide: Path, day_id: str) -> DayCard:
                 reference=f"Appendice A, journée {number}",
                 commands=(),
                 details=f"Validation issue du guide : {validation}",
+                workshop=_guide_workshop(
+                    guide, day_id, workshop_block[1] if workshop_block else ""
+                ),
             )
         raise LearningError(f"Journée absente du guide actif : {day_id}")
-    next_match = re.search(r"^### JOUR \d{3}\b.*$", text[match.end() :], re.MULTILINE)
+    next_match = re.search(r"^(?:### JOUR \d{3}\b|## )", text[match.end() :], re.M)
     end = match.end() + next_match.start() if next_match else len(text)
     block = text[match.start() : end]
     title = _first(r"^#### ([^\n]+)", block, day_id)
@@ -435,6 +470,7 @@ def parse_day(guide: Path, day_id: str) -> DayCard:
         reference=f"{match.group(0).removeprefix('### ').strip()}",
         commands=commands,
         details=details,
+        workshop=_guide_workshop(guide, day_id, block),
     )
 
 
@@ -464,6 +500,7 @@ def activated_day_card(
         commands=source.commands,
         details=f"Matière reprise depuis {source.reference}. {source.details}",
         references=references,
+        workshop=source.workshop,
     )
 
 
@@ -600,6 +637,27 @@ def open_editor(path: Path, title: str) -> None:
     )
 
 
+def describe_workshop(root: Path, day: DayCard) -> str:
+    workshop = day.workshop
+    if workshop is None:
+        return ""
+    duration = (
+        "60 min de pratique IA et 60 min pour le travail technique."
+        if int(day.day_id[1:]) <= TOTAL_MAIN_DAYS
+        else "Consolidation travaillée : 45 à 60 min pour chaque moitié de séance."
+    )
+    location = workshop.location(root, day.day_id)
+    lines = [
+        duration,
+        f"Objectif IA : {workshop.objective}",
+        f"Atelier dans le navigateur : {location}",
+        "Prévois le résultat, compare deux essais, puis refais seul le cas autonome.",
+    ]
+    if workshop.scenario == "J390":
+        lines.append("Si tu as prévu du repos, mets la séance en pause avec [p].")
+    return "\n".join(lines)
+
+
 def launch_professor(root: Path, day: DayCard, path: Path, needed: str) -> int:
     if not _command_available("codex"):
         raise LearningError(
@@ -611,6 +669,17 @@ def launch_professor(root: Path, day: DayCard, path: Path, needed: str) -> int:
         f"Le cockpit attend la rubrique « {needed} » dans {path.relative_to(root)}. "
         "Ne rédige pas le contenu apprenant et ne relance pas make learn."
     )
+    if day.workshop is not None:
+        prompt += (
+            f"\n{describe_workshop(root, day)}\n"
+            "Utilise la fiche et le scénario du guide épinglé. "
+            "Demande à l’apprenant sa prévision, puis ce qui change entre ses "
+            "deux essais. Après sa réponse, donne un indice si nécessaire. "
+            "Laisse-le refaire le cas autonome avant de lui demander son "
+            "interprétation et une limite. Une seule question à la fois."
+        )
+        if day.workshop.question:
+            prompt += f" Question de la fiche : « {day.workshop.question} »"
     result = subprocess.run(
         [
             "codex",
@@ -632,48 +701,78 @@ def local_config_path(root: Path) -> Path:
     return root / ".learning" / "local.json"
 
 
+def _read_local_config(path: Path) -> dict[str, Any]:
+    try:
+        return read_json(path)
+    except (LearningError, OSError, UnicodeError) as exc:
+        raise LearningError(
+            "Vérifie que .learning/local.json est lisible et contient un objet "
+            "JSON valide, puis relance `make learn-doctor`."
+        ) from exc
+
+
 def initialize_local_config(root: Path, *, interactive: bool) -> dict[str, Any] | None:
     path = local_config_path(root)
-    if path.exists():
-        return read_json(path)
+    existing = path.exists()
+    config = _read_local_config(path) if existing else {}
     if not interactive:
-        return None
-    print("Premier lancement — configuration locale sans adresse ni secret.")
-    aliases: dict[str, str] = {}
-    for key, label, default in (
-        ("fedora", "poste Fedora", "fedora-lab"),
-        ("ubuntu", "VM Ubuntu", "ubuntu-lab"),
-        ("vps", "VPS", "vps-lab"),
-    ):
-        value = (
-            input(f"Alias SSH pseudonyme pour {label} [{default}] : ").strip()
-            or default
+        return config if existing else None
+
+    if not existing:
+        print(
+            "Pour préparer ta séance, rassemble trois alias pour tes machines, une clé "
+            "publique age pour chiffrer tes preuves et deux dossiers existants "
+            "sur des systèmes de fichiers distincts pour conserver les copies. "
+            "Ces réglages restent dans .learning/local.json, hors Git."
         )
-        if not SAFE_ALIAS.fullmatch(value):
-            raise LearningError(
-                "Alias refusé : utilise seulement lettres, chiffres, point, "
-                "tiret ou underscore."
-            )
-        aliases[key] = value
-    recipient = input(
-        "Clé publique age dédiée (age1..., jamais la clé privée) : "
-    ).strip()
-    if not AGE_RECIPIENT.fullmatch(recipient):
-        raise LearningError("La clé publique age dédiée est invalide.")
-    default_primary = Path.home() / ".local" / "state" / "aegis-learning" / "raw"
-    raw_store = input(f"Stockage chiffré principal [{default_primary}] : ").strip()
-    offline_store = input("Point de montage du stockage hors ligne : ").strip()
-    payload = {
-        "schema_version": 1,
-        "aliases": aliases,
-        "editor": selected_editor(),
-        "age_recipient": recipient,
-        "raw_store": raw_store or str(default_primary),
-        "offline_store": offline_store,
-        "created_at": now_iso(),
+    if not _command_available("age"):
+        # Le doctor indique ce prérequis. Une nouvelle saisie ne le corrigerait pas.
+        return config if existing else None
+
+    errors = _local_config_errors(root, config)
+    if not errors:
+        return config
+    if existing:
+        print("Reprise de la configuration locale. Corrige les champs signalés.")
+    if not isinstance(config.get("aliases"), dict):
+        config["aliases"] = {}
+    prompts = {
+        key: (f"Alias SSH pseudonyme pour {label}", f"{key}-lab")
+        for key, label in LOCAL_ALIAS_LABELS.items()
     }
-    atomic_json(path, payload)
-    return payload
+    primary = Path.home() / ".local" / "state" / "aegis-learning" / "raw"
+    prompts.update(
+        age_recipient=("Clé publique age dédiée (age1…)", ""),
+        raw_store=(
+            "Dossier existant pour le stockage principal",
+            str(primary) if primary.is_dir() else "",
+        ),
+        offline_store=("Dossier de stockage hors ligne", ""),
+    )
+    for field, (label, default) in prompts.items():
+        if existing and field in errors:
+            print(errors[field])
+        while field in errors:
+            hint = f" [{default}]" if default else ""
+            try:
+                value = input(f"{label}{hint} : ").strip() or default
+            except (EOFError, KeyboardInterrupt) as exc:
+                raise LearningError(
+                    "Saisie interrompue. Relance `make learn` pour la reprendre."
+                ) from exc
+            if field in LOCAL_ALIAS_LABELS:
+                config["aliases"][field] = value
+            else:
+                config[field] = value
+            errors = _local_config_errors(root, config)
+            if field in errors:
+                print(errors[field])
+    if not errors:
+        config.setdefault("schema_version", 1)
+        config.setdefault("editor", selected_editor())
+        config.setdefault("created_at", now_iso())
+        atomic_json(path, config)
+    return config
 
 
 def _command_available(command: str) -> bool:
@@ -735,44 +834,76 @@ def _age_recipient_usable(root: Path, recipient: str) -> bool:
     return result.returncode == 0 and result.stdout.startswith("-----BEGIN AGE")
 
 
+def _store_device(root: Path, value: Any, label: str) -> int:
+    if not isinstance(value, str) or not value.strip():
+        raise LearningError(f"{label} requiert le chemin d’un dossier existant.")
+    try:
+        path = _outside_repository(root, value, label)
+        if path.is_dir():
+            return path.stat().st_dev
+    except LearningError:
+        raise
+    except (OSError, RuntimeError, ValueError) as exc:
+        raise LearningError(f"{label} est inaccessible. Vérifie le chemin.") from exc
+    raise LearningError(f"{label} doit désigner un dossier existant et monté.")
+
+
+def _local_config_errors(root: Path, config: dict[str, Any]) -> dict[str, str]:
+    errors: dict[str, str] = {}
+    aliases = config.get("aliases")
+    for key, label in LOCAL_ALIAS_LABELS.items():
+        alias = aliases.get(key) if isinstance(aliases, dict) else None
+        if not isinstance(alias, str) or not SAFE_ALIAS.fullmatch(alias):
+            errors[key] = (
+                f"Alias {label} invalide. Commence par une lettre et utilise "
+                "au plus 64 lettres ASCII, chiffres, points, tirets ou underscores."
+            )
+    recipient = config.get("age_recipient")
+    if not isinstance(recipient, str) or not AGE_RECIPIENT.fullmatch(recipient):
+        errors["age_recipient"] = "Indique la clé publique age commençant par age1."
+    elif not _command_available("age"):
+        errors["age_recipient"] = "Installe age pour vérifier la clé publique."
+    elif not _age_recipient_usable(root, recipient):
+        errors["age_recipient"] = (
+            "Le chiffrement avec cette clé publique age a échoué. Vérifie la clé."
+        )
+    devices = {}
+    for field, label in (
+        ("raw_store", "Le stockage principal"),
+        ("offline_store", "Le stockage hors ligne"),
+    ):
+        try:
+            devices[field] = _store_device(root, config.get(field), label)
+        except LearningError as exc:
+            errors[field] = str(exc)
+    if len(devices) == 2 and devices["raw_store"] == devices["offline_store"]:
+        errors["offline_store"] = (
+            "Les deux dossiers sont sur le même système de fichiers. "
+            "Choisis le dossier de stockage hors ligne sur un autre système "
+            "de fichiers monté."
+        )
+    return errors
+
+
 def local_configuration_check(root: Path) -> DoctorCheck:
+    name = "Configuration locale"
     path = local_config_path(root)
     if not path.exists():
         return DoctorCheck(
-            "Configuration locale", False, True, "Initialisation requise."
+            name, False, True, "Lance `make learn` dans un terminal pour la configurer."
         )
     try:
-        config = read_json(path)
-        aliases = config.get("aliases", {})
-        aliases_ok = isinstance(aliases, dict) and all(
-            SAFE_ALIAS.fullmatch(str(aliases.get(key, "")))
-            for key in ("fedora", "ubuntu", "vps")
-        )
-        recipient_ok = _age_recipient_usable(root, str(config.get("age_recipient", "")))
-        primary = _outside_repository(
-            root, str(config.get("raw_store", "")), "Le stockage principal"
-        )
-        offline = _outside_repository(
-            root, str(config.get("offline_store", "")), "Le stockage hors ligne"
-        )
-        stores_ok = (
-            primary != offline
-            and primary.is_dir()
-            and offline.is_dir()
-            and primary.stat().st_dev != offline.stat().st_dev
-        )
-    except (LearningError, OSError):
-        aliases_ok = recipient_ok = stores_ok = False
-    ok = aliases_ok and recipient_ok and stores_ok
+        config = _read_local_config(path)
+    except LearningError as exc:
+        return DoctorCheck(name, False, True, str(exc))
+    errors = _local_config_errors(root, config)
     detail = (
-        ".learning/local.json — alias pseudonymes et deux stockages configurés."
-        if ok
-        else (
-            "Complète les alias, une clé publique age opérationnelle et deux "
-            "répertoires hors dépôt situés sur des systèmes de fichiers distincts."
-        )
+        "\n  ".join(errors.values())
+        + "\n  Relance `make learn` dans un terminal pour corriger les champs."
+        if errors
+        else ".learning/local.json — alias pseudonymes et deux stockages configurés."
     )
-    return DoctorCheck("Configuration locale", ok, True, detail)
+    return DoctorCheck(name, not errors, True, detail)
 
 
 def _git_config(root: Path, key: str, *, path: bool = False) -> str:
@@ -5075,8 +5206,8 @@ def run_interactive(root: Path, *, details: bool, no_editor: bool) -> int:
     print_doctor(checks, details=details)
     if any(not item.ok and item.blocking for item in checks):
         print(
-            "\nLe cockpit n'ouvre aucune journée tant que ces contrôles "
-            "bloquants échouent."
+            "\nCorrige les prérequis marqués BLOQUÉ ci-dessus. "
+            "Vérifie-les avec `make learn-doctor`, puis relance `make learn`."
         )
         return 2
     manifest, guide = active_manifest(root)
@@ -5105,6 +5236,12 @@ def run_interactive(root: Path, *, details: bool, no_editor: bool) -> int:
         pending_day_id,
         pending_activation if isinstance(pending_activation, dict) else None,
     )
+    print(f"\n{pending_day.day_id} — {pending_day.title}")
+    print(f"Objectif : {pending_day.objective}")
+    print(f"Garde-fou : {pending_day.guardrail}")
+    print(f"Progression : {len(completed)}/{TOTAL_DAYS} journées conformes")
+    if pending_day.workshop is not None:
+        print(describe_workshop(root, pending_day))
     if interactive:
         ensure_github_tracking(root, state, pending_day, interactive=True)
     day, path = ensure_day(root, manifest, guide, state)
@@ -5122,13 +5259,6 @@ def run_interactive(root: Path, *, details: bool, no_editor: bool) -> int:
         )
     if guide_pending_checkpoint(root, state, day.day_id):
         return 0
-    completed = len(state.get("completed_days", []))
-    print(f"\n{day.day_id} — {day.title}")
-    print(
-        f"Progression : {completed}/{TOTAL_DAYS} (progression, pas score de maîtrise)"
-    )
-    print(f"Objectif : {day.objective}")
-    print(f"Garde-fou : {day.guardrail}")
     markdown = path.read_text(encoding="utf-8")
     day_state = state["days"].setdefault(day.day_id, {})
     command_index = int(day_state.get("command_index", 0))
@@ -5271,15 +5401,17 @@ def run_interactive(root: Path, *, details: bool, no_editor: bool) -> int:
     if no_editor or not interactive:
         print(f"Fichier à compléter : {path.relative_to(root)}")
         return 0
-    choice = (
-        input(
-            "Entrée: ouvrir | c: professeur Codex | d: détails | p: pause | "
-            "a: déclarer une aide extérieure | b: archiver une preuve brute | "
-            "r: recommencer guide-only | u: rouvrir le final : "
-        )
-        .strip()
-        .lower()
-    )
+    print(f"Journal : {path.relative_to(root)}\nPour reprendre, relance `make learn`.")
+    while True:
+        print(f"\n[Entrée] Ouvrir le journal à « {needed} »")
+        print("[c] Appeler le professeur Codex pour cette étape")
+        print("[d] Détails de la journée   [p] Pause")
+        print("[a] Déclarer une aide extérieure   [b] Archiver une preuve brute")
+        print("[r] Recommencer depuis le guide   [u] Rouvrir le jalon final")
+        choice = input("Ton choix : ").strip().lower()
+        if choice in {"", "c", "d", "p", "a", "b", "r", "u"}:
+            break
+        print("Touche inconnue. Appuie sur Entrée ou choisis une lettre du menu.")
     if choice == "p":
         print("État technique conservé. Relance `make learn` pour reprendre.")
         return 0
@@ -5518,10 +5650,39 @@ def validate_day(root: Path, day_id: str) -> list[str]:
     return errors
 
 
+def _workshop_asset_errors(guide: Path) -> list[str]:
+    block = re.search(
+        r"^### Empreintes du contenu des ateliers[ \t]*\n(.*?)(?=^#|\Z)",
+        guide.read_text(encoding="utf-8"),
+        re.MULTILINE | re.DOTALL,
+    )
+    if block is None:
+        return []
+    errors = []
+    for name in ("debut.js", "milieu.js", "fin.js", "moteur.js"):
+        relative = f"ateliers/{name}"
+        digests = re.findall(
+            rf"^- `{re.escape(relative)}` — `([a-f0-9]{{64}})`[ \t]*$",
+            block[1],
+            re.MULTILINE,
+        )
+        if len(digests) != 1:
+            errors.append(
+                f"{relative} : une empreinte SHA-256 est requise dans le guide."
+            )
+            continue
+        path = guide.parent / relative
+        if not path.is_file():
+            errors.append(f"{relative} : fichier d’atelier manquant.")
+        elif sha256_file(path) != digests[0]:
+            errors.append(f"{relative} : empreinte différente de celle du guide.")
+    return errors
+
+
 def validate_all(root: Path) -> int:
-    active_manifest(root)
+    _, guide = active_manifest(root)
     days_root = root / "learning" / "days"
-    errors: list[str] = []
+    errors = _workshop_asset_errors(guide)
     if days_root.exists():
         for directory in sorted(days_root.glob("J[0-9][0-9][0-9]")):
             errors.extend(validate_day(root, directory.name))
@@ -5531,6 +5692,37 @@ def validate_all(root: Path) -> int:
         return 1
     print("Contrat d'apprentissage conforme.")
     return 0
+
+
+def _workshop_roadmap(text: str, guide_path: str) -> str:
+    if "**Objectif IA" not in text:
+        return ""
+    sections = [
+        "## Pratique de l’IA par journée",
+        "Les liens indiquent les ateliers à ouvrir dans la copie locale du dépôt. "
+        "Chaque objectif vient de la fiche du guide.",
+    ]
+    page = Path("..") / Path(guide_path).parent / "ateliers" / "index.html"
+    day_id = None
+    phase_rows: dict[str, list[str]] = {}
+    for line in text.splitlines():
+        heading = re.match(r"^(?:### JOUR |#### Atelier IA J)(\d{3})\b", line)
+        if heading:
+            day_id = f"J{heading[1]}"
+        elif day_id is not None and (objective := AI_OBJECTIVE.match(line)):
+            phase = phase_for_day(day_id)
+            title = "Consolidations" if phase is None else f"Phase {phase}"
+            phase_rows.setdefault(title, []).append(
+                f"- [{day_id}]({page.as_posix()}#{day_id}) · {objective[1].strip()}"
+            )
+            day_id = None
+    for title, rows in phase_rows.items():
+        sections.append(
+            f"<details>\n<summary>{title}</summary>\n\n"
+            + "\n".join(rows)
+            + "\n\n</details>"
+        )
+    return "\n" + "\n\n".join(sections) + "\n"
 
 
 def roadmap_content(manifest: dict[str, Any], guide: Path) -> str:
@@ -5558,7 +5750,10 @@ def roadmap_content(manifest: dict[str, Any], guide: Path) -> str:
         "- Progression publique : journées conformes / 390, sans valeur de score\n\n"
         "## Calendrier du guide\n\n"
         f"{phase_table}\n\n"
-        "## Activation pédagogique\n\n" + "\n".join(activation_rows) + "\n"
+        "## Activation pédagogique\n\n"
+        + "\n".join(activation_rows)
+        + "\n"
+        + _workshop_roadmap(text, manifest["guide_path"])
     )
 
 
